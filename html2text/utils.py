@@ -256,6 +256,9 @@ def reformat_table(lines: List[str], right_margin: int) -> List[str]:
     Given the lines of a table
     padds the cells and returns the new lines
     """
+    if not lines:
+        return []
+
     # find the maximum width of the columns
     max_width = [len(x.rstrip()) + right_margin for x in lines[0].split("|")]
     max_cols = len(max_width)
@@ -318,4 +321,6 @@ def pad_tables_in_text(text: str, right_margin: int = 1) -> str:
             table_buffer.append(line)
         else:
             new_lines.append(line)
+    if table_started:
+        new_lines.extend(table_buffer)
     return "\n".join(new_lines)

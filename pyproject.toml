@@ -3,7 +3,7 @@ requires = ["setuptools>=61.2", "setuptools_scm[toml]>=3.4.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "html2text"
+name = "html-to-markdown-text"
 description = "Turn HTML into equivalent Markdown-structured text."
 readme = "README.md"
 authors = [{name = "Aaron Swartz", email = "me@aaronsw.com"}]
@@ -24,12 +24,13 @@ classifiers = [
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
 ]
-urls = {Homepage = "https://github.com/Alir3z4/html2text/"}
+urls = { Homepage = "https://github.com/yagzzz/html-to-markdown-text", Upstream = "https://github.com/Alir3z4/html2text" }
 requires-python = ">=3.9"
 dynamic = ["version"]
 
 [project.scripts]
 html2text = "html2text.cli:main"
+html-to-markdown-text = "html2text.cli:main"
 
 [tool.setuptools]
 zip-safe = false

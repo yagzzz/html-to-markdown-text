@@ -51,9 +51,6 @@ class HTML2Text(html.parser.HTMLParser):
         super().__init__(convert_charrefs=False)
 
         # Config options
-        self.split_next_td = False
-        self.td_count = 0
-        self.table_start = False
         self.unicode_snob = config.UNICODE_SNOB  # covered in cli
         self.escape_snob = config.ESCAPE_SNOB  # covered in cli
         self.links_each_paragraph = config.LINKS_EACH_PARAGRAPH
@@ -95,6 +92,18 @@ class HTML2Text(html.parser.HTMLParser):
         else:
             self.out = out
 
+        self.baseurl = baseurl
+        self.absolute_url_matcher = re.compile(r"^[a-zA-Z+]+://")
+        self._reset_document()
+
+        config.UNIFIABLE["nbsp"] = "&nbsp_place_holder;"
+
+    def _reset_document(self) -> None:
+        super().reset()
+        self.table_depth = 0
+        self.split_next_td = False
+        self.td_count = 0
+        self.table_start = False
         # empty list to store output characters before they are "joined"
         self.outtextlist: List[str] = []
 
@@ -107,7 +116,6 @@ class HTML2Text(html.parser.HTMLParser):
         self.astack: List[Optional[Dict[str, Optional[str]]]] = []
         self.maybe_automatic_link: Optional[str] = None
         self.empty_link = False
-        self.absolute_url_matcher = re.compile(r"^[a-zA-Z+]+://")
         self.acount = 0
         self.list: List[ListElement] = []
         self.blockquote = 0
@@ -132,27 +140,27 @@ class HTML2Text(html.parser.HTMLParser):
         self.abbr_data: Optional[str] = None
         # Stack of abbreviations to write later
         self.abbr_list: Dict[str, str] = {}
-        self.baseurl = baseurl
         self.stressed = False
         self.preceding_stressed = False
         self.preceding_data = ""
         self.current_tag = ""
 
-        config.UNIFIABLE["nbsp"] = "&nbsp_place_holder;"
 
     def feed(self, data: str) -> None:
         data = data.replace("</' + 'script>", "</ignore>")
         super().feed(data)
 
     def handle(self, data: str) -> str:
-        self.start = True
-        self.feed(data)
-        self.feed("")
-        markdown = self.optwrap(self.finish())
-        if self.pad_tables:
-            return pad_tables_in_text(markdown)
-        else:
+        try:
+            self.start = True
+            self.feed(data)
+            self.feed("")
+            markdown = self.optwrap(self.finish())
+            if self.pad_tables:
+                return pad_tables_in_text(markdown)
             return markdown
+        finally:
+            self._reset_document()
 
     def outtextf(self, s: str) -> None:
         self.outtextlist.append(s)
@@ -378,7 +386,9 @@ class HTML2Text(html.parser.HTMLParser):
                 self.p()
 
         if tag == "br" and start:
-            if self.blockquote > 0:
+            if self.table_depth and self.split_next_td:
+                self.o("<br>")
+            elif self.blockquote > 0:
                 self.o("  \n> ")
             else:
                 self.o("  \n")
@@ -689,16 +699,29 @@ class HTML2Text(html.parser.HTMLParser):
             else:
                 if tag == "table":
                     if start:
+                        self.table_depth += 1
+                        if self.table_depth > 1:
+                            return
                         self.table_start = True
                         if self.pad_tables:
                             self.o("<" + config.TABLE_MARKER_FOR_PAD + ">")
                             self.o("  \n")
                     else:
+                        if self.table_depth == 0:
+                            return
+                        self.table_depth -= 1
+                        if self.table_depth > 0:
+                            return
                         if self.pad_tables:
                             # add break in case the table is empty or its 1 row table
                             self.soft_br()
                             self.o("</" + config.TABLE_MARKER_FOR_PAD + ">")
                             self.o("  \n")
+                if self.table_depth > 1:
+                    if start and tag in ["td", "th", "tr"]:
+                        self.o(" ", puredata=True)
+                    return
+
                 if tag in ["td", "th"] and start:
                     if self.split_next_td:
                         self.o("| ")

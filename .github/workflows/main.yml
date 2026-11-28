@@ -86,11 +86,3 @@ jobs:
 
       - name: Tox-${{ matrix.toxenv }}
         run: tox
-
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5
-        with:
-          flags: unittests-${{ matrix.python-version }}
-          token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: true  # default = false
-          verbose: true  # default = false

@@ -1,102 +1,32 @@
-# html2text
+# HTML to Markdown Text
 
-[![CI](https://github.com/Alir3z4/html2text/actions/workflows/main.yml/badge.svg?branch=master)](https://github.com/Alir3z4/html2text/actions/workflows/main.yml)
-[![codecov](https://codecov.io/gh/Alir3z4/html2text/graph/badge.svg?token=OoxiyymjgU)](https://codecov.io/gh/Alir3z4/html2text)
+Convert HTML documents to Markdown from the command line or Python. This project is a GPL-3.0-or-later fork of [html2text](https://github.com/Alir3z4/html2text), originally written by Aaron Swartz.
 
+## Install and use
 
+Python 3.9 or later is required.
 
-html2text is a Python script that converts a page of HTML into clean, easy-to-read plain ASCII text. Better yet, that ASCII also happens to be valid Markdown (a text-to-HTML format).
-
-
-Usage: `html2text [filename [encoding]]`
-
-| Option                                                 | Description
-|--------------------------------------------------------|---------------------------------------------------
-| `--version`                                            | Show program's version number and exit
-| `-h`, `--help`                                         | Show this help message and exit
-| `--ignore-links`                                       | Don't include any formatting for links
-|`--escape-all`                                          | Escape all special characters.  Output is less readable, but avoids corner case formatting issues.
-| `--reference-links`                                    | Use reference links instead of links to create markdown
-| `--mark-code`                                          | Mark preformatted and code blocks with [code]...[/code]
-
-For a complete list of options see the [docs](https://github.com/Alir3z4/html2text/blob/master/docs/usage.md)
-
-
-Or you can use it from within `Python`:
-
-```
->>> import html2text
->>>
->>> print(html2text.html2text("<p><strong>Zed's</strong> dead baby, <em>Zed's</em> dead.</p>"))
-**Zed's** dead baby, _Zed's_ dead.
-
+```sh
+python -m pip install .
+html-to-markdown-text --pad-tables page.html > page.md
 ```
 
+The original `html2text` command and Python import remain available. Pass `-` as the filename to read standard input, or run `html-to-markdown-text --help` for options.
 
-Or with some configuration options:
-```
->>> import html2text
->>>
->>> h = html2text.HTML2Text()
->>> # Ignore converting links from HTML
->>> h.ignore_links = True
->>> print(h.handle("<p>Hello, <a href='https://www.google.com/earth/'>world</a>!"))
-Hello, world!
+```python
+from html2text import HTML2Text
 
->>> print(h.handle("<p>Hello, <a href='https://www.google.com/earth/'>world</a>!"))
-
-Hello, world!
-
->>> # Don't Ignore links anymore, I like links
->>> h.ignore_links = False
->>> print(h.handle("<p>Hello, <a href='https://www.google.com/earth/'>world</a>!"))
-Hello, [world](https://www.google.com/earth/)!
-
+convert = HTML2Text()
+print(convert.handle("<p>A <strong>short</strong> example.</p>"))
 ```
 
-*Originally written by Aaron Swartz. This code is distributed under the GPLv3.*
+## Changes from upstream
 
+- Keep nested table text and avoid crashes when padding tables ([#147](https://github.com/Alir3z4/html2text/issues/147), [#370](https://github.com/Alir3z4/html2text/issues/370)).
+- Preserve line breaks within Markdown table cells ([#115](https://github.com/Alir3z4/html2text/issues/115)).
+- Reset document state when reusing a converter ([#375](https://github.com/Alir3z4/html2text/issues/375)).
+- Write redirected command output as UTF-8.
 
-## How to install
+Run the test suite with `python -m pytest`.
 
-`html2text` is available on pypi
-https://pypi.org/project/html2text/
-
-```shell
-$ pip install html2text
-```
-
-##  Development
-
-### How to run unit tests
-
-```shell
-$ tox
-```
-
-To see the coverage results:
-
-```shell
-$ coverage html
-```
-
-then open the `./htmlcov/index.html` file in your browser.
-
-
-### Code Quality & Pre Commit
-
-The CI runs several linting steps, including:
-
-- mypy
-- Flake8
-- Black
-
-To make sure the code passes the CI linting steps, run:
-
-```shell
-$ tox -e pre-commit
-```
-
-## Documentation
-
-Documentation lives [here](https://github.com/Alir3z4/html2text/blob/master/docs/usage.md)
+See [COPYING](COPYING) and [AUTHORS.rst](AUTHORS.rst) for licensing and attribution.

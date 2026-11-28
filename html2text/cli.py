@@ -336,4 +336,6 @@ def main() -> None:
     h.close_quote = args.close_quote
     h.include_sup_sub = args.include_sup_sub
 
+    if hasattr(sys.stdout, "reconfigure") and not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
     sys.stdout.write(h.handle(html))
