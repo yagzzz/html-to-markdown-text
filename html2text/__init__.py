@@ -145,7 +145,6 @@ class HTML2Text(html.parser.HTMLParser):
         self.preceding_data = ""
         self.current_tag = ""
 
-
     def feed(self, data: str) -> None:
         data = data.replace("</' + 'script>", "</ignore>")
         super().feed(data)
